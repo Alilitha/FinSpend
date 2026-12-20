@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -15,25 +15,50 @@ import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../types';
 import { Colors } from '../constants';
+import { bankService } from '../services/api';
 
 type DashboardScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
 
-const ALL_BANKS = [
-  { id: 'capitec', name: 'Capitec Bank', logo: require('../../assets/capitec.png'), color: '#0052CC' },
-  { id: 'fnb', name: 'FNB', logo: require('../../assets/fnb.png'), color: '#1A3A5C' },
-  { id: 'absa', name: 'ABSA', logo: require('../../assets/absa.png'), color: '#D32F2F' },
-  { id: 'standard', name: 'Standard Bank', logo: require('../../assets/standard.png'), color: '#0052CC' },
-  { id: 'nedbank', name: 'Nedbank', logo: require('../../assets/nedbank.png'), color: '#1A3A5C' },
+type BankId = keyof typeof BANK_LOGOS;
+
+type Bank = {
+  id: BankId;
+  name: string;
+  connected: boolean;
+  hasFunds: boolean;
+};
+
+type BankOption = {
+  id: BankId;
+  name: string;
+};
+
+// Bank logos mapping
+const BANK_LOGOS = {
+  capitec: require('../../assets/capitec.png'),
+  fnb: require('../../assets/fnb.png'),
+  absa: require('../../assets/absa.png'),
+  standard: require('../../assets/standard.png'),
+  nedbank: require('../../assets/nedbank.png'),
+};
+
+// Mock initial data - In production, this comes from API
+const INITIAL_BANKS: Bank[] = [
+  { id: 'capitec', name: 'Capitec Bank', connected: true, hasFunds: true },
+  { id: 'fnb', name: 'FNB', connected: true, hasFunds: false },
 ];
 
-const INITIAL_BANKS = [
-  { ...ALL_BANKS[0], connected: true, hasFunds: true },
-  { ...ALL_BANKS[1], connected: true, hasFunds: false },
+const ALL_BANKS: BankOption[] = [
+  { id: 'capitec', name: 'Capitec Bank' },
+  { id: 'fnb', name: 'FNB' },
+  { id: 'absa', name: 'ABSA' },
+  { id: 'standard', name: 'Standard Bank' },
+  { id: 'nedbank', name: 'Nedbank' },
 ];
 
 const DashboardScreen = () => {
   const navigation = useNavigation<DashboardScreenNavigationProp>();
-  const [userBanks, setUserBanks] = useState(INITIAL_BANKS);
+  const [userBanks, setUserBanks] = useState<Bank[]>(INITIAL_BANKS);
   const [showAddBankModal, setShowAddBankModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('');
@@ -48,31 +73,7 @@ const DashboardScreen = () => {
     'Ready to use',
   ];
 
-  const goToWhatsApp = () => {
-    navigation.navigate('WhatsAppMock', {
-      voucherData: {
-        amount: 500,
-        recipientName: 'John Smith',
-        voucherNumber: 'FS-TEST-1234',
-        otp: '1234',
-        senderName: 'Alilitha Manengela',
-      }
-    });
-  };
-
-  const goToMessages = () => {
-    navigation.navigate('MessagesMock', {
-      voucherData: {
-        amount: 500,
-        recipientName: 'John Smith',
-        voucherNumber: 'FS-TEST-1234',
-        otp: '1234',
-        senderName: 'Alilitha Manengela',
-      }
-    });
-  };
-
-  const handleAddBank = (bank) => {
+  const handleAddBank = (bank: BankOption) => {
     setLoading(true);
     setLoadingStep(0);
     setLoadingMessage(addBankSteps[0]);
@@ -89,12 +90,12 @@ const DashboardScreen = () => {
         setUserBanks([...userBanks, newBank]);
         setLoading(false);
         setShowAddBankModal(false);
-        Alert.alert('Success', `${bank.name} has been added.`);
+        Alert.alert('Success', `${bank.name} has been connected successfully!`);
       }
     }, 1200);
   };
 
-  const handleCreateVoucher = (bank) => {
+  const handleCreateVoucher = (bank: Bank) => {
     if (!bank.hasFunds) {
       Alert.alert('Insufficient Funds', 'This account does not have available funds.');
       return;
@@ -102,10 +103,10 @@ const DashboardScreen = () => {
     navigation.navigate('CreateVoucher', { bankId: bank.id, bankName: bank.name });
   };
 
-  const renderBankItem = ({ item }) => (
+  const renderBankItem = ({ item }: { item: Bank }) => (
     <View style={styles.bankCard}>
       <View style={styles.bankCardLeft}>
-        <Image source={item.logo} style={styles.bankLogo} />
+        <Image source={BANK_LOGOS[item.id as keyof typeof BANK_LOGOS] || BANK_LOGOS.capitec} style={styles.bankLogo} />
         <View style={styles.bankInfo}>
           <Text style={styles.bankName}>{item.name}</Text>
           <View style={styles.statusBadge}>
@@ -157,21 +158,6 @@ const DashboardScreen = () => {
         <TouchableOpacity style={styles.addBankButton} onPress={() => setShowAddBankModal(true)}>
           <Text style={styles.addBankButtonText}>+ Add Bank</Text>
         </TouchableOpacity>
-
-        {/* Quick Actions */}
-        <View style={styles.quickActions}>
-          <TouchableOpacity style={[styles.actionButton, styles.primaryAction]} onPress={() => navigation.navigate('MerchantPOS')}>
-            <Text style={styles.actionButtonText}>Merchant POS</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={[styles.actionButton, styles.whatsappButton]} onPress={goToWhatsApp}>
-            <Text style={styles.actionButtonText}>WhatsApp Demo</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={[styles.actionButton, styles.messagesButton]} onPress={goToMessages}>
-            <Text style={styles.actionButtonText}>Messages Demo</Text>
-          </TouchableOpacity>
-        </View>
       </ScrollView>
 
       {/* Add Bank Modal */}
@@ -198,7 +184,7 @@ const DashboardScreen = () => {
                 data={ALL_BANKS.filter(b => !userBanks.some(ub => ub.id === b.id))}
                 renderItem={({ item }) => (
                   <TouchableOpacity style={styles.bankOption} onPress={() => handleAddBank(item)}>
-                    <Image source={item.logo} style={styles.bankOptionLogo} />
+                    <Image source={BANK_LOGOS[item.id] || BANK_LOGOS.capitec} style={styles.bankOptionLogo} />
                     <Text style={styles.bankOptionName}>{item.name}</Text>
                     <View style={styles.connectBadge}>
                       <Text style={styles.connectBadgeText}>Connect</Text>
@@ -356,31 +342,6 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     fontSize: 14,
     fontWeight: '500',
-  },
-  quickActions: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
-  },
-  actionButton: {
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  primaryAction: {
-    backgroundColor: Colors.accent,
-  },
-  whatsappButton: {
-    backgroundColor: '#25D366',
-  },
-  messagesButton: {
-    backgroundColor: '#007AFF',
-  },
-  actionButtonText: {
-    color: Colors.white,
-    fontSize: 15,
-    fontWeight: '600',
-    letterSpacing: 0.3,
   },
   modalOverlay: {
     flex: 1,

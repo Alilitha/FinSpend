@@ -179,8 +179,8 @@ const OTPVerificationScreen = () => {
           {otp.map((digit, index) => (
             <TextInput
               key={index}
-              ref={(ref) => (inputRefs.current[index] = ref)}
-              style={[styles.otpInput, digit && styles.otpInputFilled]}
+              ref={(ref) => { inputRefs.current[index] = ref; }}
+              style={digit ? [styles.otpInput, styles.otpInputFilled] : styles.otpInput}
               value={digit}
               onChangeText={(text) => handleOtpChange(text, index)}
               onKeyPress={(e) => handleKeyPress(e, index)}

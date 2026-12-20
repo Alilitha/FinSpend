@@ -16,7 +16,11 @@ import { Colors } from '../constants';
 
 const { width, height } = Dimensions.get('window');
 
-export default function LandingScreen({ navigation }) {
+type LandingScreenProps = {
+  navigation: any;
+};
+
+export default function LandingScreen({ navigation }: LandingScreenProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);

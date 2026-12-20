@@ -6,11 +6,15 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute, NavigationProp } from '@react-navigation/native';
 import { Colors } from '../constants';
 
+type RootStackParamList = {
+  Dashboard: undefined;
+};
+
 const PaymentProcessingScreen = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const route = useRoute();
   const { amount, merchantName, voucherNumber } = route.params as any;
   const [status, setStatus] = useState('processing');

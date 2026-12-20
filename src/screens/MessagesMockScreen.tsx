@@ -9,21 +9,51 @@ import {
   Alert,
   FlatList,
 } from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { Colors } from '../constants';
+
+type VoucherData = {
+  senderName?: string;
+  recipientName?: string;
+  amount?: string;
+  otp?: string;
+  voucherNumber?: string;
+};
+
+type Chat = {
+  id: string;
+  name: string;
+  message: string;
+  time: string;
+  unread: boolean;
+  avatar: string;
+};
+
+type Message = {
+  id: string;
+  sender: string;
+  text: string;
+  time: string;
+  isSender: boolean;
+};
+
+type MessagesMockScreenRouteProp = RouteProp<
+  { MessagesMockScreen: { voucherData?: VoucherData } },
+  'MessagesMockScreen'
+>;
 
 const MessagesMockScreen = () => {
   const navigation = useNavigation();
-  const route = useRoute();
+  const route = useRoute<MessagesMockScreenRouteProp>();
   const { voucherData } = route.params || {};
 
-  const [selectedChat, setSelectedChat] = useState(null);
+  const [selectedChat, setSelectedChat] = useState<Chat | null>(null);
   const [pin, setPin] = useState('');
   const [purchasePin, setPurchasePin] = useState('');
   const [step, setStep] = useState('chats');
   const [showQR, setShowQR] = useState(false);
 
-  const chats = [
+  const chats: Chat[] = [
     {
       id: '1',
       name: voucherData?.senderName || 'Alilitha Manengela',
@@ -74,7 +104,7 @@ const MessagesMockScreen = () => {
     },
   ];
 
-  const handleChatPress = (chat) => {
+  const handleChatPress = (chat: Chat) => {
     setSelectedChat(chat);
     setStep('chat');
   };
@@ -101,7 +131,7 @@ const MessagesMockScreen = () => {
     setShowQR(true);
   };
 
-  const renderChatItem = ({ item }) => (
+  const renderChatItem = ({ item }: { item: Chat }) => (
     <TouchableOpacity style={styles.chatItem} onPress={() => handleChatPress(item)}>
       <View style={styles.chatAvatar}>
         <Text style={styles.chatAvatarText}>{item.avatar}</Text>

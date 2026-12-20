@@ -32,7 +32,14 @@ const CreateVoucherScreen = () => {
   const [loading, setLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState('');
   const [loadingIndex, setLoadingIndex] = useState(0);
-  const [voucherData, setVoucherData] = useState(null);
+  const [voucherData, setVoucherData] = useState<{
+    amount: number;
+    recipientName: string;
+    voucherNumber: string;
+    otp: string;
+    bankName: string;
+    recipientPhone: string;
+  } | null>(null);
   const [showShareOptions, setShowShareOptions] = useState(false);
 
   const loadingSteps = [

@@ -77,37 +77,32 @@ const RegisterScreen = () => {
       
       console.log('📥 Registration response:', response);
 
-      // ✅ SUCCESS - Registration worked
+      // ✅ SUCCESS - Navigate to OTP Verification or Dashboard
       if (response.success) {
-        console.log('✅ Registration successful!');
-
         // Send OTP to phone
         console.log('📱 Sending OTP to:', formData.phoneNumber);
         const otpResponse = await authService.sendOTP(formData.phoneNumber);
         console.log('📥 OTP response:', otpResponse);
 
         if (otpResponse.success) {
-          console.log('✅ OTP sent successfully! Navigating to OTP screen...');
-          
-          // ✅ FIX: Navigate IMMEDIATELY - not inside Alert callback
-          try {
-            navigation.navigate('OTPVerification', {
-              phoneNumber: formData.phoneNumber,
-              email: formData.email,
-              password: formData.password,
-              name: formData.name,
-              surname: formData.surname,
-              idNumber: formData.idNumber,
-            });
-            console.log('✅ Navigation to OTP screen executed!');
-          } catch (navError) {
-            console.error('❌ Navigation error:', navError);
-          }
-
-          // Show a friendly alert that doesn't block navigation
+          // ✅ Navigate to OTP Verification screen
+          console.log('✅ Registration successful! Navigating to OTP screen...');
           Alert.alert(
-            '📱 OTP Sent!',
-            `We've sent a 6-digit code to ${formData.phoneNumber}. Please check your phone.`
+            '✅ Account Created!',
+            'Please verify your phone number with the OTP sent.',
+            [
+              {
+                text: 'Verify Now',
+                onPress: () => navigation.navigate('OTPVerification', {
+                  phoneNumber: formData.phoneNumber,
+                  email: formData.email,
+                  password: formData.password,
+                  name: formData.name,
+                  surname: formData.surname,
+                  idNumber: formData.idNumber,
+                }),
+              },
+            ]
           );
         } else {
           // OTP failed but registration succeeded
@@ -292,6 +287,7 @@ const styles = StyleSheet.create({
   footerText: { fontSize: 14, color: Colors.textLight },
   loginLink: { fontSize: 14, fontWeight: 'bold', color: Colors.primary },
   versionText: { textAlign: 'center', fontSize: 12, color: Colors.textLight, marginTop: 20 },
+
 });
 
 export default RegisterScreen;

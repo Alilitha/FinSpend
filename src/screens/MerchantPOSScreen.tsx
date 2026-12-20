@@ -8,11 +8,15 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { Colors } from '../constants';
 
+type RootStackParamList = {
+  PaymentProcessing: { amount: number; merchantName: string; voucherNumber: string };
+};
+
 const MerchantPOSScreen = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [voucherNumber, setVoucherNumber] = useState('');
   const [otp, setOtp] = useState('');
   const [merchantName, setMerchantName] = useState('Woolworths Sandton');

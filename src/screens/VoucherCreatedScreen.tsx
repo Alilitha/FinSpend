@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Share,
   Alert,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -20,17 +19,18 @@ const VoucherCreatedScreen = () => {
   const route = useRoute();
   const { amount, recipientName, voucherNumber, otp, bankName } = route.params as any;
 
-  const handleShare = async (method: string) => {
-    const message = `💰 FinSpend Digital Voucher\n\nYou've received a spending voucher!\n\nSender: ${recipientName}\nAmount: R${amount.toFixed(2)}\nVoucher Code: ${voucherNumber}\nPIN: ${otp}\n\n📱 Scan QR code or enter code at any partner merchant.\n\nReserve funds. Delegate spending. Stay in control.\n\n🔗 Open Voucher: [Link]`;
-
-    try {
-      await Share.share({
-        message: message,
-        title: 'FinSpend Voucher',
-      });
-    } catch (error) {
-      Alert.alert('Error', 'Could not share voucher. Please try again.');
-    }
+  const handleWhatsAppShare = () => {
+    // Show popup that WhatsApp message was sent
+    Alert.alert(
+      '✅ WhatsApp Message Sent!',
+      `A WhatsApp message with the voucher details has been sent to ${recipientName}.\n\nVoucher: ${voucherNumber}\nAmount: R${amount.toFixed(2)}\nPIN: ${otp}`,
+      [
+        {
+          text: 'OK',
+          onPress: () => console.log('WhatsApp share confirmed'),
+        },
+      ]
+    );
   };
 
   return (
@@ -65,35 +65,19 @@ const VoucherCreatedScreen = () => {
 
         <Text style={styles.shareTitle}>📤 Share Voucher</Text>
         <Text style={styles.shareSubtitle}>
-          The QR code and voucher details will be sent to the recipient
+          The voucher details will be sent to the recipient via WhatsApp
         </Text>
 
-        <View style={styles.shareButtons}>
-          <TouchableOpacity
-            style={[styles.shareButton, styles.whatsappButton]}
-            onPress={() => handleShare('whatsapp')}
-          >
-            <Text style={styles.shareButtonText}>💬 WhatsApp</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.shareButton, styles.emailButton]}
-            onPress={() => handleShare('email')}
-          >
-            <Text style={styles.shareButtonText}>📧 Email</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.shareButton, styles.smsButton]}
-            onPress={() => handleShare('sms')}
-          >
-            <Text style={styles.shareButtonText}>📱 SMS</Text>
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity
+          style={[styles.shareButton, styles.whatsappButton]}
+          onPress={handleWhatsAppShare}
+        >
+          <Text style={styles.shareButtonText}>💬 Send via WhatsApp</Text>
+        </TouchableOpacity>
 
         <View style={styles.infoBox}>
           <Text style={styles.infoBoxText}>
-            💡 The voucher details and QR code have been sent to the recipient
+            💡 The voucher details and QR code will be sent to the recipient via WhatsApp
             {'\n\n'}
             📌 The recipient must enter the 4-digit PIN to activate the voucher
             {'\n\n'}
@@ -184,31 +168,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 16,
   },
-  shareButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
-    marginBottom: 16,
-  },
   shareButton: {
-    flex: 1,
-    paddingVertical: 12,
+    paddingVertical: 14,
     borderRadius: 12,
     alignItems: 'center',
-    marginHorizontal: 4,
+    marginBottom: 16,
   },
   whatsappButton: {
     backgroundColor: '#25D366',
   },
-  emailButton: {
-    backgroundColor: '#EA4335',
-  },
-  smsButton: {
-    backgroundColor: '#34A853',
-  },
   shareButtonText: {
     color: Colors.white,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: 'bold',
   },
   infoBox: {
